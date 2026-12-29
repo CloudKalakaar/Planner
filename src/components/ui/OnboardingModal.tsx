@@ -49,7 +49,7 @@ export const OnboardingModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 overflow-y-auto">
       <div className="fixed inset-0 bg-slate-950/45 backdrop-blur-md" />
 
       <div className="relative w-full max-w-lg rounded-[28px] bg-[#FAF8F4]/95 backdrop-blur-2xl border border-white/85 shadow-[0_32px_70px_-15px_rgba(15,23,30,0.45)] p-6 sm:p-8 animate-page-enter my-auto">

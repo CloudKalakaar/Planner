@@ -179,7 +179,8 @@ export const HomeView: React.FC = () => {
       <HeroSceneArt theme={state.settings.theme} now={now} onSelectMonth={handleJumpMonth}>
         <div className="max-w-lg pb-3 sm:pb-5">
           <h1 className="font-display text-3xl sm:text-[42px] font-medium tracking-tight text-[#1E2B2E] leading-tight">
-            {getGreeting(now)}, {state.settings.userName || 'Friend'}
+            {getGreeting(now)}
+            {state.settings.userName ? `, ${state.settings.userName}` : ''}
           </h1>
           <p className="mt-2 text-xl sm:text-2xl font-medium text-[#2A373B] tabular-nums">
             {formatClock(now, state.settings.timeFormat)}

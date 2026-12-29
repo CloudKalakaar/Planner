@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { createEmptyState, createShowcaseState } from '../data/defaultState';
+import { createEmptyState } from '../data/defaultState';
 import { THEMES, ThemeTokens } from '../themes/themeConfig';
 import { PageId, PlannerState, ThemeId } from '../types/planner';
 import { formatClock } from '../utils/dateUtils';
@@ -43,7 +43,6 @@ interface PlannerContextValue {
   markDeleted: (id: string) => void;
   setTheme: (theme: ThemeId) => void;
   replaceFullState: (next: PlannerState) => void;
-  loadShowcaseDemo: () => void;
   clearToBlank: () => void;
   reminderBannerVisible: boolean;
   dismissReminderBanner: () => void;
@@ -506,25 +505,14 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [persistNow]
   );
 
-  const loadShowcaseDemo = useCallback(() => {
-    const demo = createShowcaseState(
-      new Date(),
-      { ...latestStateRef.current.settings, onboardingCompleted: true },
-      latestStateRef.current.gdrive
-    );
-    setState(demo);
-    persistNow(demo);
-    pushToast('Sample showcase entries loaded.', 'success');
-  }, [persistNow, pushToast]);
-
   const clearToBlank = useCallback(() => {
     const blank = createEmptyState(
-      { ...latestStateRef.current.settings, onboardingCompleted: true },
+      { ...latestStateRef.current.settings, userName: '', onboardingCompleted: false },
       latestStateRef.current.gdrive
     );
     setState(blank);
     persistNow(blank);
-    pushToast('Planner cleared to blank slate.', 'info');
+    pushToast('Planner cleared to fresh empty state.', 'info');
   }, [persistNow, pushToast]);
 
   const connectFolderBackup = useCallback(async () => {
@@ -571,7 +559,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({ child
     markDeleted,
     setTheme,
     replaceFullState,
-    loadShowcaseDemo,
     clearToBlank,
     reminderBannerVisible,
     dismissReminderBanner: () => setReminderBannerVisible(false),

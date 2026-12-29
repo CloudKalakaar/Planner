@@ -131,12 +131,11 @@ export const TodoView: React.FC = () => {
   };
 
   const deleteCustomList = (id: string) => {
-    if (state.todoLists.length <= 1) return;
     updateState((prev) => ({
       ...prev,
       todoLists: prev.todoLists.filter((l) => l.id !== id),
       todos: prev.todos.map((t) =>
-        t.listId === id ? { ...t, listId: prev.todoLists.find((l) => l.id !== id)?.id ?? 'personal' } : t
+        t.listId === id ? { ...t, listId: prev.todoLists.find((l) => l.id !== id)?.id ?? 'general' } : t
       ),
     }));
     markDeleted(id);
@@ -203,7 +202,7 @@ export const TodoView: React.FC = () => {
       id: l.id,
       name: l.name,
       count: counts.byList[l.id] ?? 0,
-      custom: state.todoLists.length > 1,
+      custom: true,
     })),
   ];
 

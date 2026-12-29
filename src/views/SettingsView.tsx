@@ -8,7 +8,6 @@ import {
   History,
   LogOut,
   RefreshCw,
-  Sparkles,
   Trash2,
   Upload,
   UploadCloud,
@@ -36,7 +35,6 @@ export const SettingsView: React.FC = () => {
     updateState,
     setTheme,
     replaceFullState,
-    loadShowcaseDemo,
     clearToBlank,
     folderBackupName,
     connectFolderBackup,
@@ -51,7 +49,7 @@ export const SettingsView: React.FC = () => {
   } = usePlanner();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [confirmReset, setConfirmReset] = useState<'none' | 'blank' | 'demo'>('none');
+  const [confirmReset, setConfirmReset] = useState<'none' | 'blank'>('none');
   const [confirmForcePush, setConfirmForcePush] = useState(false);
 
   // Cloud Revision History Modal
@@ -553,23 +551,13 @@ export const SettingsView: React.FC = () => {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear all planner data</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset('demo')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Load sample showcase entries</span>
+                  <span>Reset planner &amp; clear all data</span>
                 </button>
               </div>
             ) : (
               <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-rose-900">
-                  {confirmReset === 'blank'
-                    ? 'Clear all entries on this device?'
-                    : 'Replace current planner with sample showcase entries?'}
+                  Clear all entries on this device and restart setup?
                 </span>
                 <div className="flex gap-2">
                   <button
@@ -582,8 +570,7 @@ export const SettingsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirmReset === 'blank') clearToBlank();
-                      else loadShowcaseDemo();
+                      clearToBlank();
                       setConfirmReset('none');
                     }}
                     className="px-3 py-1 rounded-lg text-xs bg-rose-600 text-white font-medium cursor-pointer"

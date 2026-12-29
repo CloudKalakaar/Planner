@@ -49,6 +49,10 @@ export const FinancesView: React.FC = () => {
   const [nwCategory, setNwCategory] = useState('Cash & Savings');
   const [nwBalance, setNwBalance] = useState('');
 
+  // Quick budget add state
+  const [newBudgetCat, setNewBudgetCat] = useState('Groceries');
+  const [newBudgetLimit, setNewBudgetLimit] = useState('300');
+
   const monthKey = `${cursor.year}-${String(cursor.monthIndex + 1).padStart(2, '0')}`;
 
   const monthTransactions = useMemo(
@@ -159,6 +163,35 @@ export const FinancesView: React.FC = () => {
         b.category === category ? { ...b, limit: Math.max(0, limit), updatedAt: new Date().toISOString() } : b
       ),
     }));
+  };
+
+  const addBudgetCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const lim = Math.max(0, Number(newBudgetLimit) || 0);
+    const stamp = new Date().toISOString();
+    updateState((prev) => {
+      const exists = prev.budgets.some((b) => b.category === newBudgetCat);
+      if (exists) {
+        return {
+          ...prev,
+          budgets: prev.budgets.map((b) =>
+            b.category === newBudgetCat ? { ...b, limit: lim, updatedAt: stamp } : b
+          ),
+        };
+      }
+      return {
+        ...prev,
+        budgets: [
+          ...prev.budgets,
+          {
+            category: newBudgetCat,
+            limit: lim,
+            color: CATEGORY_COLORS[newBudgetCat] ?? '#4C7BC4',
+            updatedAt: stamp,
+          },
+        ],
+      };
+    });
   };
 
   const addNetWorthAccount = (e: React.FormEvent) => {
@@ -411,31 +444,45 @@ export const FinancesView: React.FC = () => {
                 See all
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {state.budgets.slice(0, 3).map((b) => {
-                const spent = monthTransactions
-                  .filter((t) => t.type === 'expense' && t.category === b.category)
-                  .reduce((s, t) => s + t.amount, 0);
-                const pct = b.limit > 0 ? Math.round((spent / b.limit) * 100) : 0;
-                return (
-                  <div
-                    key={b.category}
-                    className="flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center bg-white/55 rounded-2xl p-3 gap-3 sm:gap-0"
-                  >
-                    <DonutChartSvg
-                      slices={[{ label: b.category, value: Math.min(spent, b.limit), color: b.color }]}
-                      centerTitle={`${pct}%`}
-                      centerSub={b.category}
-                      size={88}
-                      thickness={10}
-                    />
-                    <span className="sm:mt-2 text-xs text-slate-600 tabular-nums">
-                      {fmt(spent)} / {fmt(b.limit)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            {state.budgets.length === 0 ? (
+              <div className="py-6 text-center text-sm text-slate-500 space-y-2">
+                <p>No category budgets set yet.</p>
+                <button
+                  type="button"
+                  onClick={() => setTab('budget')}
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer"
+                  style={{ backgroundColor: tokens.buttonPrimaryBg, color: tokens.buttonPrimaryText }}
+                >
+                  Set your budgets
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {state.budgets.slice(0, 3).map((b) => {
+                  const spent = monthTransactions
+                    .filter((t) => t.type === 'expense' && t.category === b.category)
+                    .reduce((s, t) => s + t.amount, 0);
+                  const pct = b.limit > 0 ? Math.round((spent / b.limit) * 100) : 0;
+                  return (
+                    <div
+                      key={b.category}
+                      className="flex sm:flex-col items-center justify-between sm:justify-center text-left sm:text-center bg-white/55 rounded-2xl p-3 gap-3 sm:gap-0"
+                    >
+                      <DonutChartSvg
+                        slices={[{ label: b.category, value: Math.min(spent, b.limit), color: b.color }]}
+                        centerTitle={`${pct}%`}
+                        centerSub={b.category}
+                        size={88}
+                        thickness={10}
+                      />
+                      <span className="sm:mt-2 text-xs text-slate-600 tabular-nums">
+                        {fmt(spent)} / {fmt(b.limit)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
         </div>
       )}
@@ -447,7 +494,43 @@ export const FinancesView: React.FC = () => {
             style={{ backgroundColor: tokens.lightCardBg, borderColor: tokens.lightCardBorder }}
           >
             <h2 className="font-display text-2xl font-medium text-slate-900">Monthly category limits</h2>
-            <div className="space-y-3">
+
+            <form onSubmit={addBudgetCategory} className="flex flex-wrap gap-2">
+              <select
+                value={newBudgetCat}
+                onChange={(e) => setNewBudgetCat(e.target.value)}
+                className="flex-1 min-w-[120px] rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs"
+              >
+                {EXPENSE_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={0}
+                step={10}
+                value={newBudgetLimit}
+                onChange={(e) => setNewBudgetLimit(e.target.value)}
+                placeholder="Limit"
+                className="w-24 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs"
+              />
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer"
+                style={{ backgroundColor: tokens.buttonPrimaryBg, color: tokens.buttonPrimaryText }}
+              >
+                Set limit
+              </button>
+            </form>
+
+            {state.budgets.length === 0 ? (
+              <p className="text-xs text-slate-500 py-4 text-center">
+                Add a category limit above to track monthly spending budgets.
+              </p>
+            ) : (
+              <div className="space-y-3">
               {state.budgets.map((b) => {
                 const spent = monthTransactions
                   .filter((t) => t.type === 'expense' && t.category === b.category)
@@ -485,7 +568,8 @@ export const FinancesView: React.FC = () => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+            )}
           </section>
 
           <section

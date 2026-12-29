@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_GDRIVE_CLIENT_ID,
   createEmptyState,
-  createShowcaseState,
 } from '../data/defaultState';
 import {
   calculateHabitStreak,
@@ -41,13 +40,15 @@ describe('storage & empty first-time boot', () => {
     expect(blank.settings.onboardingCompleted).toBe(false);
     expect(blank.settings.userName).toBe('');
     expect(blank.events).toHaveLength(0);
+    expect(blank.todoLists).toHaveLength(0);
     expect(blank.todos).toHaveLength(0);
+    expect(blank.budgets).toHaveLength(0);
     expect(blank.journalEntries).toHaveLength(0);
     expect(blank.gdrive.clientId).toBe(DEFAULT_GDRIVE_CLIENT_ID);
   });
 
   it('validates and normalizes JSON backup payloads', () => {
-    const def = createShowcaseState(new Date(2027, 0, 12));
+    const def = createEmptyState({ userName: 'Alex', onboardingCompleted: true });
     const json = JSON.stringify(def);
     const valid = validateBackupJson(json);
     expect(valid.ok).toBe(true);
@@ -60,19 +61,29 @@ describe('storage & empty first-time boot', () => {
     expect(Array.isArray(partial.todos)).toBe(true);
   });
 
-  it('persists and reloads planner updates via localStorage', () => {
+  it('ignores legacy v1 Doris seed and boots completely empty for new users', () => {
     const store = new Map<string, string>();
+    store.set(
+      'life_planner_2027_v1',
+      JSON.stringify({ version: 1, settings: { userName: 'Doris' } })
+    );
     (globalThis as unknown as { window: unknown }).window = {
       localStorage: {
         getItem: (k: string) => store.get(k) ?? null,
         setItem: (k: string, v: string) => {
           store.set(k, v);
         },
+        removeItem: (k: string) => {
+          store.delete(k);
+        },
       },
     };
 
     const initial = loadPlannerState();
     expect(store.has(STORAGE_KEY)).toBe(true);
+    expect(store.has('life_planner_2027_v1')).toBe(false);
+    expect(initial.settings.userName).toBe('');
+    expect(initial.settings.onboardingCompleted).toBe(false);
     expect(initial.events).toHaveLength(0);
 
     const updated = {
@@ -94,7 +105,7 @@ describe('multi-device Google Drive incremental merge', () => {
     const t2 = '2027-01-12T09:00:00.000Z';
     const t3 = '2027-01-12T10:00:00.000Z';
 
-    const deviceA = createEmptyState({ userName: 'Doris', onboardingCompleted: true });
+    const deviceA = createEmptyState({ userName: 'Sam', onboardingCompleted: true });
     deviceA.todos = [
       { id: 't-local', listId: 'personal', title: 'Local task', completed: false, createdAt: t1, updatedAt: t1 },
     ];
@@ -103,7 +114,7 @@ describe('multi-device Google Drive incremental merge', () => {
       { id: 'h-1', name: 'Read', category: 'Learn', targetDaysPerWeek: 5, color: '#000', completedDates: ['2027-01-11'], updatedAt: t1 },
     ];
 
-    const deviceB = createEmptyState({ userName: 'Doris', onboardingCompleted: true });
+    const deviceB = createEmptyState({ userName: 'Sam', onboardingCompleted: true });
     deviceB.todos = [
       { id: 't-remote', listId: 'personal', title: 'Remote task', completed: false, createdAt: t2, updatedAt: t2 },
       { id: 't-deleted', listId: 'personal', title: 'Old deleted', completed: false, createdAt: t1, updatedAt: t1 },

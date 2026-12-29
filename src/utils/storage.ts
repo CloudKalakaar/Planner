@@ -1,12 +1,30 @@
 import { DEFAULT_GDRIVE_CLIENT_ID, createDefaultGDriveMeta, createEmptyState } from '../data/defaultState';
 import { PlannerState } from '../types/planner';
 
-export const STORAGE_KEY = 'life_planner_2027_v1';
+export const STORAGE_KEY = 'life_planner_2027_v2';
+const LEGACY_V1_KEY = 'life_planner_2027_v1';
 
 export function loadPlannerState(): PlannerState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
+      // Check if an older v1 record exists with custom (non-demo) user data
+      const legacyRaw = window.localStorage.getItem(LEGACY_V1_KEY);
+      if (legacyRaw) {
+        try {
+          const legacyParsed = JSON.parse(legacyRaw) as Partial<PlannerState>;
+          const legacyName = legacyParsed?.settings?.userName?.trim() || '';
+          if (legacyName && legacyName !== 'Doris') {
+            const migrated = normalizePlannerState(legacyParsed);
+            savePlannerState(migrated);
+            return migrated;
+          }
+        } catch {
+          // ignore corrupted legacy data
+        }
+        window.localStorage.removeItem(LEGACY_V1_KEY);
+      }
+
       const initial = createEmptyState();
       savePlannerState(initial);
       return initial;
@@ -29,7 +47,6 @@ export function normalizePlannerState(parsed: Partial<PlannerState>): PlannerSta
     settings: {
       ...base.settings,
       ...parsedSettings,
-      // Existing backups created before onboarding flag should skip onboarding if they already have data/name
       onboardingCompleted:
         typeof parsedSettings.onboardingCompleted === 'boolean'
           ? parsedSettings.onboardingCompleted
@@ -50,10 +67,7 @@ export function normalizePlannerState(parsed: Partial<PlannerState>): PlannerSta
         ? parsed.deletedIds
         : {},
     events: Array.isArray(parsed.events) ? parsed.events : [],
-    todoLists:
-      Array.isArray(parsed.todoLists) && parsed.todoLists.length > 0
-        ? parsed.todoLists
-        : base.todoLists,
+    todoLists: Array.isArray(parsed.todoLists) ? parsed.todoLists : [],
     todos: Array.isArray(parsed.todos) ? parsed.todos : [],
     goals: Array.isArray(parsed.goals) ? parsed.goals : [],
     habits: Array.isArray(parsed.habits) ? parsed.habits : [],
@@ -61,7 +75,7 @@ export function normalizePlannerState(parsed: Partial<PlannerState>): PlannerSta
       parsed.healthLogs && typeof parsed.healthLogs === 'object' ? parsed.healthLogs : {},
     workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
     transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-    budgets: Array.isArray(parsed.budgets) ? parsed.budgets : base.budgets,
+    budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
     netWorthAccounts: Array.isArray(parsed.netWorthAccounts) ? parsed.netWorthAccounts : [],
     notes: Array.isArray(parsed.notes) ? parsed.notes : [],
     journalEntries: Array.isArray(parsed.journalEntries) ? parsed.journalEntries : [],
