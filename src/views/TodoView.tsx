@@ -7,7 +7,7 @@ import { TodoItem } from '../types/planner';
 import { formatShortDate, toISODate } from '../utils/dateUtils';
 
 export const TodoView: React.FC = () => {
-  const { state, tokens, now, updateState } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted } = usePlanner();
   const todayIso = toISODate(now);
 
   const [selectedListId, setSelectedListId] = useState<string>('everything');
@@ -93,6 +93,7 @@ export const TodoView: React.FC = () => {
   };
 
   const toggleTodo = (id: string) => {
+    const stamp = new Date().toISOString();
     updateState((prev) => ({
       ...prev,
       todos: prev.todos.map((t) =>
@@ -101,6 +102,7 @@ export const TodoView: React.FC = () => {
               ...t,
               completed: !t.completed,
               completedAt: !t.completed ? todayIso : undefined,
+              updatedAt: stamp,
             }
           : t
       ),
@@ -112,6 +114,7 @@ export const TodoView: React.FC = () => {
       ...prev,
       todos: prev.todos.filter((t) => t.id !== id),
     }));
+    markDeleted(id);
   };
 
   const handleAddList = (e: React.FormEvent) => {
@@ -120,7 +123,7 @@ export const TodoView: React.FC = () => {
     const id = `list-${Date.now()}`;
     updateState((prev) => ({
       ...prev,
-      todoLists: [...prev.todoLists, { id, name: newListName.trim() }],
+      todoLists: [...prev.todoLists, { id, name: newListName.trim(), updatedAt: new Date().toISOString() }],
     }));
     setSelectedListId(id);
     setNewListName('');
@@ -136,6 +139,7 @@ export const TodoView: React.FC = () => {
         t.listId === id ? { ...t, listId: prev.todoLists.find((l) => l.id !== id)?.id ?? 'personal' } : t
       ),
     }));
+    markDeleted(id);
     if (selectedListId === id) setSelectedListId('everything');
   };
 

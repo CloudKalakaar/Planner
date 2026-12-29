@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Cloud, CloudOff, RefreshCw, Search } from 'lucide-react';
 import { usePlanner } from '../../context/PlannerContext';
 import { THEMES } from '../../themes/themeConfig';
 import { ThemeId } from '../../types/planner';
@@ -17,7 +17,11 @@ export const Sidebar: React.FC = () => {
     setTheme,
     updateState,
     savedTimeLabel,
-    folderBackupName,
+    driveConnected,
+    driveSyncState,
+    syncGoogleDrive,
+    connectGoogleDrive,
+    setCommandOpen,
   } = usePlanner();
 
   const collapsed = state.settings.sidebarCollapsed;
@@ -26,7 +30,7 @@ export const Sidebar: React.FC = () => {
     updateState((prev) => ({
       ...prev,
       settings: { ...prev.settings, sidebarCollapsed: !prev.settings.sidebarCollapsed },
-    }));
+    }), { skipDriveSync: true });
   };
 
   return (
@@ -42,7 +46,7 @@ export const Sidebar: React.FC = () => {
       }}
     >
       {/* Header: Year + Collapse button */}
-      <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'} mb-4`}>
+      <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'} mb-3`}>
         {!collapsed && (
           <span
             className="font-display text-3xl font-medium tracking-wide select-none"
@@ -60,6 +64,24 @@ export const Sidebar: React.FC = () => {
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
       </div>
+
+      {/* Quick Command Search */}
+      <button
+        type="button"
+        onClick={() => setCommandOpen(true)}
+        title="Quick Search (Ctrl+K)"
+        className={`mb-2.5 flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs bg-white/10 hover:bg-white/16 text-white/80 transition-colors cursor-pointer w-full ${
+          collapsed ? 'justify-center px-0' : 'justify-between'
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          <Search className="w-3.5 h-3.5 shrink-0" />
+          {!collapsed && <span>Quick jump</span>}
+        </span>
+        {!collapsed && (
+          <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-black/20 text-white/70">Ctrl K</kbd>
+        )}
+      </button>
 
       {/* Nav Links */}
       <nav className="flex-1 flex flex-col gap-1 overflow-y-auto pr-0.5 w-full">
@@ -92,7 +114,7 @@ export const Sidebar: React.FC = () => {
         })}
       </nav>
 
-      {/* Footer: 4 Theme Thumbnails + Save status */}
+      {/* Footer: 4 Theme Thumbnails + Drive Sync & Save Status */}
       <div className="pt-3 mt-2 border-t border-white/12 w-full">
         <div
           className={`grid gap-2 ${
@@ -111,14 +133,38 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {!collapsed && (
-          <div className="mt-3 px-1 text-[11px] leading-snug text-white/65 space-y-0.5">
+          <div className="mt-3 px-1 text-[11px] leading-snug text-white/70 space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-300/90 inline-block" />
               <span>{savedTimeLabel}</span>
             </div>
-            <div className="truncate text-white/50">
-              {folderBackupName ? `Folder: ${folderBackupName}` : 'Folder copy is off'}
-            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                driveConnected
+                  ? syncGoogleDrive({ isManual: true })
+                  : connectGoogleDrive({ interactive: true })
+              }
+              className="flex items-center gap-1.5 text-left text-white/80 hover:text-white transition-colors cursor-pointer w-full"
+            >
+              {driveSyncState === 'syncing' ? (
+                <RefreshCw className="w-3 h-3 text-sky-300 animate-spin shrink-0" />
+              ) : driveConnected ? (
+                <Cloud className="w-3 h-3 text-emerald-300 shrink-0" />
+              ) : (
+                <CloudOff className="w-3 h-3 text-white/50 shrink-0" />
+              )}
+              <span className="truncate">
+                {driveSyncState === 'syncing'
+                  ? 'Syncing Drive...'
+                  : driveConnected
+                  ? state.gdrive.lockedEmail || 'Drive synced'
+                  : state.gdrive.lockedEmail
+                  ? 'Tap to reconnect Drive'
+                  : 'Connect Google Drive'}
+              </span>
+            </button>
           </div>
         )}
       </div>

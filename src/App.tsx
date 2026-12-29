@@ -4,6 +4,9 @@ import { JournalBadgeArt } from './components/artwork/JournalBadgeArt';
 import { SeasonalBackdrop } from './components/artwork/SeasonalBackdrop';
 import { MobileNav } from './components/layout/MobileNav';
 import { Sidebar } from './components/layout/Sidebar';
+import { CommandPalette } from './components/ui/CommandPalette';
+import { OnboardingModal } from './components/ui/OnboardingModal';
+import { ToastStack } from './components/ui/ToastStack';
 import { PlannerProvider, usePlanner } from './context/PlannerContext';
 import { CalendarView } from './views/CalendarView';
 import { FinancesView } from './views/FinancesView';
@@ -62,18 +65,14 @@ const PlannerShell: React.FC = () => {
         ambientMotion={state.settings.ambientMotion}
       />
 
-      {/* Mobile Top Header & Bottom Dock */}
       <MobileNav />
 
-      {/* Main Content Frame */}
       <div className="relative z-10 max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-5 pt-4 lg:py-4 flex gap-5 items-start">
-        {/* Desktop Floating Left Sidebar */}
         <Sidebar />
 
-        {/* Active View Area */}
         <main className="flex-1 min-w-0 pb-mobile-dock lg:pr-4">
           {reminderBannerVisible && (
-            <div className="mb-4 rounded-2xl bg-amber-50/95 border border-amber-200 px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+            <div className="mb-4 rounded-2xl bg-amber-50/95 border border-amber-200 px-4 py-3 flex items-center justify-between gap-3 shadow-sm animate-rise">
               <div className="flex items-center gap-2.5 text-sm text-amber-950">
                 <Bell className="w-4 h-4 text-amber-700 shrink-0" />
                 <span>Time for your daily journal reflection.</span>
@@ -101,7 +100,9 @@ const PlannerShell: React.FC = () => {
             </div>
           )}
 
-          {renderPage()}
+          <div key={activePage} className="animate-page-enter">
+            {renderPage()}
+          </div>
         </main>
       </div>
 
@@ -113,6 +114,10 @@ const PlannerShell: React.FC = () => {
           onClick={() => setActivePage('journal')}
         />
       </div>
+
+      <OnboardingModal />
+      <CommandPalette />
+      <ToastStack />
     </div>
   );
 };

@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 import {
   Calendar,
   CheckSquare,
+  Cloud,
+  CloudOff,
   Home,
   Menu,
   NotebookPen,
   PieChart,
+  RefreshCw,
+  Search,
   X,
 } from 'lucide-react';
 import { usePlanner } from '../../context/PlannerContext';
@@ -24,7 +28,19 @@ const DOCK_ITEMS: { id: PageId; label: string; icon: typeof Home }[] = [
 ];
 
 export const MobileNav: React.FC = () => {
-  const { state, tokens, activePage, setActivePage, setTheme, savedTimeLabel } = usePlanner();
+  const {
+    state,
+    tokens,
+    activePage,
+    setActivePage,
+    setTheme,
+    savedTimeLabel,
+    driveConnected,
+    driveSyncState,
+    syncGoogleDrive,
+    connectGoogleDrive,
+    setCommandOpen,
+  } = usePlanner();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navigate = (page: PageId) => {
@@ -59,8 +75,36 @@ export const MobileNav: React.FC = () => {
           <span className="text-sm font-medium text-white truncate">{activeLabel}</span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] text-white/70 hidden sm:inline">{savedTimeLabel}</span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() =>
+              driveConnected
+                ? syncGoogleDrive({ isManual: true })
+                : connectGoogleDrive({ interactive: true })
+            }
+            aria-label="Google Drive Sync"
+            title={driveConnected ? 'Sync Google Drive' : 'Connect Google Drive'}
+            className="p-2 rounded-xl bg-white/12 text-white hover:bg-white/20 transition-colors cursor-pointer"
+          >
+            {driveSyncState === 'syncing' ? (
+              <RefreshCw className="w-4 h-4 text-sky-300 animate-spin" />
+            ) : driveConnected ? (
+              <Cloud className="w-4 h-4 text-emerald-300" />
+            ) : (
+              <CloudOff className="w-4 h-4 text-white/65" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Quick search"
+            className="p-2 rounded-xl bg-white/12 text-white hover:bg-white/20 transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             onClick={() => navigate('journal')}
@@ -71,6 +115,7 @@ export const MobileNav: React.FC = () => {
           >
             <NotebookPen className="w-4 h-4" />
           </button>
+
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -142,7 +187,7 @@ export const MobileNav: React.FC = () => {
             onClick={() => setDrawerOpen(false)}
           />
           <div
-            className="relative rounded-t-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl border-t max-h-[85vh] overflow-y-auto"
+            className="relative rounded-t-3xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl border-t max-h-[85vh] overflow-y-auto animate-page-enter"
             style={{
               background: tokens.sidebarBg,
               borderColor: tokens.sidebarBorder,
@@ -154,7 +199,9 @@ export const MobileNav: React.FC = () => {
                 <h2 className="font-display text-2xl font-medium" style={{ color: tokens.accentGold }}>
                   {state.settings.year} Planner
                 </h2>
-                <p className="text-xs text-white/70">{savedTimeLabel} on this device</p>
+                <p className="text-xs text-white/70">
+                  {savedTimeLabel} · {driveConnected ? 'Drive synced' : 'Local device'}
+                </p>
               </div>
               <button
                 type="button"
@@ -166,7 +213,6 @@ export const MobileNav: React.FC = () => {
               </button>
             </div>
 
-            {/* All Pages Grid */}
             <div className="grid grid-cols-2 gap-2 mb-5">
               {[...SIDEBAR_NAV_ITEMS, JOURNAL_NAV_ITEM].map((item) => {
                 const Icon = item.icon;
@@ -192,7 +238,6 @@ export const MobileNav: React.FC = () => {
               })}
             </div>
 
-            {/* Theme Picker */}
             <div className="pt-4 border-t border-white/15">
               <p className="text-xs uppercase tracking-wider text-white/65 mb-3">Seasonal Theme</p>
               <div className="grid grid-cols-4 gap-3 justify-items-center">

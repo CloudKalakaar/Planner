@@ -6,7 +6,7 @@ import { NoteItem } from '../types/planner';
 import { toISODate } from '../utils/dateUtils';
 
 export const NotesView: React.FC = () => {
-  const { state, tokens, now, updateState } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted } = usePlanner();
   const todayIso = toISODate(now);
 
   const [query, setQuery] = useState('');
@@ -70,6 +70,7 @@ export const NotesView: React.FC = () => {
       ...prev,
       notes: prev.notes.filter((n) => n.id !== id),
     }));
+    markDeleted(id);
     setMobileShowEditor(false);
   };
 

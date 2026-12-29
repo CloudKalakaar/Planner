@@ -1,377 +1,32 @@
-import { PlannerState } from '../types/planner';
+import { GoogleDriveSyncMeta, PlannerSettings, PlannerState } from '../types/planner';
 import { addDays, toISODate } from '../utils/dateUtils';
 
-export function createDefaultState(anchorDate: Date = new Date()): PlannerState {
-  const today = toISODate(anchorDate);
-  const monthPrefix = today.slice(0, 7); // YYYY-MM
-  const year = anchorDate.getFullYear();
+export const DEFAULT_GDRIVE_CLIENT_ID =
+  '434441892966-203633m5fa73di5u7al48o4niilu1obh.apps.googleusercontent.com';
 
-  const d1 = addDays(today, -6);
-  const d2 = addDays(today, -5);
-  const d3 = addDays(today, -4);
-  const d4 = addDays(today, -3);
-  const d5 = addDays(today, -2);
-  const d6 = addDays(today, -1);
-
+export function createDefaultGDriveMeta(): GoogleDriveSyncMeta {
   return {
-    version: 1,
-    lastSavedAt: anchorDate.toISOString(),
-    settings: {
-      userName: 'Doris',
-      year: year >= 2027 ? year : 2027,
-      timeFormat: '12h',
-      currency: '$',
-      weekStartsOn: 'monday',
-      stepsGoal: 8000,
-      waterGoal: 8,
-      theme: 'winter',
-      ambientMotion: true,
-      journalReminderEnabled: false,
-      journalReminderTime: '21:00',
-      sidebarCollapsed: false,
-    },
-    events: [
-      {
-        id: 'ev-1',
-        date: today,
-        startTime: '08:00',
-        endTime: '09:00',
-        title: 'Pilates',
-        color: 'sage',
-        completed: true,
-        notes: 'Morning reformer flow & stretching',
-      },
-      {
-        id: 'ev-2',
-        date: today,
-        startTime: '11:30',
-        endTime: '12:30',
-        title: 'Coffee with Maya',
-        color: 'blush',
-        notes: 'Matcha latte at Kiyomi Roasters',
-      },
-      {
-        id: 'ev-3',
-        date: today,
-        startTime: '14:00',
-        endTime: '16:00',
-        title: 'Study block',
-        color: 'butter',
-        notes: 'Deep focus session — Japanese reading & notes',
-      },
-      {
-        id: 'ev-4',
-        date: today,
-        startTime: '19:00',
-        endTime: '20:30',
-        title: 'Dinner reservation',
-        color: 'lavender',
-        notes: 'Osteria with family',
-      },
-      {
-        id: 'ev-5',
-        date: addDays(today, 2),
-        startTime: '10:00',
-        endTime: '11:30',
-        title: 'Design studio review',
-        color: 'sky',
-      },
-      {
-        id: 'ev-6',
-        date: addDays(today, 4),
-        startTime: '17:30',
-        endTime: '19:00',
-        title: 'Evening run by the river',
-        color: 'sage',
-      },
-    ],
-    todoLists: [
-      { id: 'personal', name: 'Personal' },
-      { id: 'travel', name: 'Tokyo Trip' },
-    ],
-    todos: [
-      {
-        id: 'td-1',
-        listId: 'travel',
-        title: 'Book flights to Tokyo',
-        dueDate: today,
-        completed: false,
-        createdAt: anchorDate.toISOString(),
-      },
-      {
-        id: 'td-2',
-        listId: 'personal',
-        title: 'Water the plants',
-        dueDate: today,
-        completed: false,
-        createdAt: anchorDate.toISOString(),
-      },
-      {
-        id: 'td-3',
-        listId: 'personal',
-        title: 'Text grandma back',
-        dueDate: today,
-        completed: false,
-        createdAt: anchorDate.toISOString(),
-      },
-      {
-        id: 'td-4',
-        listId: 'travel',
-        title: 'Reserve Shinkansen seats',
-        dueDate: addDays(today, 3),
-        completed: false,
-        createdAt: anchorDate.toISOString(),
-      },
-      {
-        id: 'td-5',
-        listId: 'personal',
-        title: 'Order ceremonial matcha tin',
-        dueDate: d6,
-        completed: true,
-        completedAt: d6,
-        createdAt: d6,
-      },
-      {
-        id: 'td-6',
-        listId: 'personal',
-        title: 'Renew library card',
-        dueDate: d5,
-        completed: true,
-        completedAt: d5,
-        createdAt: d5,
-      },
-    ],
-    goals: [
-      {
-        id: 'gl-1',
-        title: 'Autumn trip to Japan',
-        category: 'Personal',
-        targetDate: `${year >= 2027 ? year : 2027}-10-15`,
-        notes: 'Two slow weeks visiting Tokyo, Kyoto, and Kanazawa.',
-        status: 'in_progress',
-        milestones: [
-          { id: 'm1', title: 'Finalize neighborhood wishlist', completed: true },
-          { id: 'm2', title: 'Book round-trip flights', completed: false },
-          { id: 'm3', title: 'Reserve Kyoto machiya stay', completed: false },
-          { id: 'm4', title: 'Practice everyday travel Japanese', completed: true },
-        ],
-      },
-      {
-        id: 'gl-2',
-        title: 'Finish 24 books this year',
-        category: 'Learning',
-        targetDate: `${year >= 2027 ? year : 2027}-12-31`,
-        notes: 'Two books per month — mix of essays, fiction, and history.',
-        status: 'in_progress',
-        milestones: [
-          { id: 'm5', title: 'Q1: 6 books completed', completed: true },
-          { id: 'm6', title: 'Q2: 12 books completed', completed: false },
-          { id: 'm7', title: 'Q3: 18 books completed', completed: false },
-          { id: 'm8', title: 'Q4: 24 books completed', completed: false },
-        ],
-      },
-      {
-        id: 'gl-3',
-        title: 'Build a 6-month calm emergency fund',
-        category: 'Finance',
-        targetDate: `${year >= 2027 ? year : 2027}-11-30`,
-        notes: 'Automate monthly transfers right after payday.',
-        status: 'in_progress',
-        milestones: [
-          { id: 'm9', title: 'Reach $5,000 baseline', completed: true },
-          { id: 'm10', title: 'Reach $10,000 milestone', completed: true },
-          { id: 'm11', title: 'Reach $15,000 target', completed: false },
-        ],
-      },
-    ],
-    habits: [
-      {
-        id: 'hb-1',
-        name: 'Morning sunlight & tea',
-        category: 'Mindfulness',
-        targetDaysPerWeek: 7,
-        color: '#2D5D49',
-        completedDates: [d1, d2, d3, d4, d5, d6, today],
-      },
-      {
-        id: 'hb-2',
-        name: 'Read 20 pages',
-        category: 'Learning',
-        targetDaysPerWeek: 5,
-        color: '#4C7BC4',
-        completedDates: [d1, d3, d4, d6],
-      },
-      {
-        id: 'hb-3',
-        name: 'Evening stretch (10 min)',
-        category: 'Health',
-        targetDaysPerWeek: 6,
-        color: '#CC4E96',
-        completedDates: [d2, d3, d5, d6, today],
-      },
-      {
-        id: 'hb-4',
-        name: 'No screens after 10:30 PM',
-        category: 'Sleep',
-        targetDaysPerWeek: 5,
-        color: '#D9A436',
-        completedDates: [d1, d4, d6],
-      },
-    ],
-    healthLogs: {
-      [d1]: { date: d1, steps: 7936, waterCups: 7, mood: 4, sleepHours: 7.5, bedtime: '22:45', wakeTime: '06:30', sleepQuality: 4 },
-      [d2]: { date: d2, steps: 10200, waterCups: 8, mood: 5, sleepHours: 8.0, bedtime: '22:30', wakeTime: '06:30', sleepQuality: 5 },
-      [d3]: { date: d3, steps: 7971, waterCups: 6, mood: 4, sleepHours: 7.0, bedtime: '23:15', wakeTime: '06:30', sleepQuality: 4 },
-      [d4]: { date: d4, steps: 6724, waterCups: 7, mood: 3, sleepHours: 6.5, bedtime: '23:45', wakeTime: '06:30', sleepQuality: 3 },
-      [d5]: { date: d5, steps: 7388, waterCups: 8, mood: 4, sleepHours: 7.5, bedtime: '22:50', wakeTime: '06:25', sleepQuality: 4 },
-      [d6]: { date: d6, steps: 8992, waterCups: 8, mood: 5, sleepHours: 8.0, bedtime: '22:30', wakeTime: '06:30', sleepQuality: 5 },
-      [today]: {
-        date: today,
-        steps: 6240,
-        waterCups: 4,
-        mood: 5,
-        sleepHours: 7.5,
-        bedtime: '22:40',
-        wakeTime: '06:20',
-        sleepQuality: 4,
-        checkInNote: 'Energized after morning Pilates and quiet tea.',
-      },
-    },
-    workouts: [
-      {
-        id: 'wk-1',
-        date: today,
-        type: 'Pilates',
-        title: 'Morning Reformer Pilates',
-        durationMin: 55,
-        intensity: 'moderate',
-        calories: 260,
-        notes: 'Core stability and hip mobility focus',
-      },
-      {
-        id: 'wk-2',
-        date: d6,
-        type: 'Running',
-        title: 'Riverside Tempo 5K',
-        durationMin: 32,
-        intensity: 'high',
-        calories: 340,
-        notes: 'Crisp morning air, felt strong on the final km',
-      },
-      {
-        id: 'wk-3',
-        date: d4,
-        type: 'Strength',
-        title: 'Upper Body & Posture',
-        durationMin: 45,
-        intensity: 'moderate',
-        calories: 280,
-      },
-      {
-        id: 'wk-4',
-        date: d2,
-        type: 'Yoga',
-        title: 'Evening Vinyasa Flow',
-        durationMin: 40,
-        intensity: 'low',
-        calories: 160,
-      },
-    ],
-    transactions: [
-      { id: 'tx-1', date: `${monthPrefix}-01`, type: 'income', amount: 2200, category: 'Salary', description: 'Monthly paycheck' },
-      { id: 'tx-2', date: `${monthPrefix}-06`, type: 'income', amount: 450, category: 'Freelance', description: 'Editorial illustration commission' },
-      { id: 'tx-3', date: `${monthPrefix}-01`, type: 'expense', amount: 900, category: 'Housing', description: 'Rent & utilities' },
-      { id: 'tx-4', date: `${monthPrefix}-04`, type: 'expense', amount: 240, category: 'Travel', description: 'Weekend rail pass' },
-      { id: 'tx-5', date: `${monthPrefix}-05`, type: 'expense', amount: 214, category: 'Groceries', description: 'Farmers market & pantry' },
-      { id: 'tx-6', date: `${monthPrefix}-07`, type: 'expense', amount: 96, category: 'Eating out', description: 'Cafe lunches & brunch' },
-      { id: 'tx-7', date: `${monthPrefix}-09`, type: 'expense', amount: 88, category: 'Fun', description: 'Museum tickets & bookstore' },
-      { id: 'tx-8', date: `${monthPrefix}-10`, type: 'expense', amount: 74, category: 'Transport', description: 'Metro card top-up' },
-    ],
-    budgets: [
-      { category: 'Housing', limit: 900, color: '#D74147' },
-      { category: 'Travel', limit: 300, color: '#7EB834' },
-      { category: 'Groceries', limit: 320, color: '#219E71' },
-      { category: 'Eating out', limit: 180, color: '#D9A436' },
-      { category: 'Fun', limit: 150, color: '#CC4E96' },
-      { category: 'Transport', limit: 110, color: '#4C7BC4' },
-    ],
-    netWorthAccounts: [
-      { id: 'nw-1', name: 'High-Yield Savings', kind: 'asset', category: 'Cash & Savings', balance: 14800 },
-      { id: 'nw-2', name: 'Everyday Checking', kind: 'asset', category: 'Cash & Savings', balance: 3250 },
-      { id: 'nw-3', name: 'Index Portfolio', kind: 'asset', category: 'Investments', balance: 26400 },
-      { id: 'nw-4', name: 'Travel Credit Card', kind: 'liability', category: 'Credit', balance: 420 },
-    ],
-    notes: [
-      {
-        id: 'nt-1',
-        title: 'Tokyo Neighborhood Wishlist',
-        folder: 'Travel',
-        body: '- Yanaka: quiet temples, wooden cafes, evening strolls\n- Daikanyama: T-Site bookstore & small boutiques\n- Kiyosumi-Shirakawa: roasteries and Kiyosumi Garden\n- Shimokitazawa: vintage records & cozy curry spots',
-        pinned: true,
-        tags: ['japan', 'itinerary'],
-        createdAt: d5,
-        updatedAt: d6,
-      },
-      {
-        id: 'nt-2',
-        title: '2027 Reading List',
-        folder: 'Reading',
-        body: '1. The Pillow Book — Sei Shonagon\n2. In Praise of Shadows — Junichiro Tanizaki\n3. Four Thousand Weeks — Oliver Burkeman\n4. Braiding Sweetgrass — Robin Wall Kimmerer',
-        pinned: false,
-        tags: ['books'],
-        createdAt: d4,
-        updatedAt: d4,
-      },
-      {
-        id: 'nt-3',
-        title: 'Sunday Reset Routine',
-        folder: 'Personal',
-        body: '- Fresh flowers or greenery on desk\n- Prep roasted vegetables and grains for the week\n- Review calendar & clear inbox to zero\n- 15 minutes of evening tea and journaling',
-        pinned: false,
-        tags: ['routines'],
-        createdAt: d2,
-        updatedAt: d2,
-      },
-    ],
-    journalEntries: [
-      {
-        id: 'jr-1',
-        date: today,
-        title: formatJournalTitle(anchorDate),
-        body: 'Slow morning, crisp air outside. Coffee with Maya at 11:30, then the library.\n\nThree things I want this year: one big trip, more dinners at home, and finishing the books I start.',
-        mood: 5,
-        createdAt: new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate(), 8, 51).toISOString(),
-        updatedAt: new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate(), 9, 7).toISOString(),
-      },
-      {
-        id: 'jr-2',
-        date: d5,
-        title: formatJournalTitle(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() - 2)),
-        body: 'First long walk of the year. My hands froze a little, but watching the mist lift off the pond felt worth it. Kept my phone in my pocket for an hour.',
-        mood: 4,
-        createdAt: new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() - 2, 7, 41).toISOString(),
-        updatedAt: new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() - 2, 7, 55).toISOString(),
-      },
-    ],
+    clientId: DEFAULT_GDRIVE_CLIENT_ID,
+    autoSync: true,
+    accessToken: '',
+    tokenExpiry: 0,
+    lastSyncTime: null,
+    fileId: null,
+    userEmail: '',
+    lockedEmail: '',
   };
 }
 
-function formatJournalTitle(d: Date): string {
-  return d.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
-export function createBlankState(currentSettings?: PlannerState['settings']): PlannerState {
+export function createEmptyState(
+  currentSettings?: Partial<PlannerSettings>,
+  existingGDrive?: GoogleDriveSyncMeta
+): PlannerState {
   const now = new Date();
   return {
-    version: 1,
+    version: 2,
     lastSavedAt: now.toISOString(),
-    settings: currentSettings ?? {
-      userName: 'Friend',
+    settings: {
+      userName: '',
       year: now.getFullYear() >= 2027 ? now.getFullYear() : 2027,
       timeFormat: '12h',
       currency: '$',
@@ -383,9 +38,14 @@ export function createBlankState(currentSettings?: PlannerState['settings']): Pl
       journalReminderEnabled: false,
       journalReminderTime: '21:00',
       sidebarCollapsed: false,
+      onboardingCompleted: false,
+      updatedAt: now.toISOString(),
+      ...currentSettings,
     },
+    gdrive: existingGDrive ?? createDefaultGDriveMeta(),
+    deletedIds: {},
     events: [],
-    todoLists: [{ id: 'personal', name: 'Personal' }],
+    todoLists: [{ id: 'personal', name: 'Personal', updatedAt: now.toISOString() }],
     todos: [],
     goals: [],
     habits: [],
@@ -401,5 +61,241 @@ export function createBlankState(currentSettings?: PlannerState['settings']): Pl
     netWorthAccounts: [],
     notes: [],
     journalEntries: [],
+  };
+}
+
+export function createShowcaseState(
+  anchorDate: Date = new Date(),
+  existingSettings?: Partial<PlannerSettings>,
+  existingGDrive?: GoogleDriveSyncMeta
+): PlannerState {
+  const today = toISODate(anchorDate);
+  const monthPrefix = today.slice(0, 7);
+  const year = anchorDate.getFullYear();
+  const stamp = anchorDate.toISOString();
+
+  const d1 = addDays(today, -6);
+  const d2 = addDays(today, -5);
+  const d3 = addDays(today, -4);
+  const d4 = addDays(today, -3);
+  const d5 = addDays(today, -2);
+  const d6 = addDays(today, -1);
+
+  return {
+    version: 2,
+    lastSavedAt: stamp,
+    settings: {
+      userName: 'Doris',
+      year: year >= 2027 ? year : 2027,
+      timeFormat: '12h',
+      currency: '$',
+      weekStartsOn: 'monday',
+      stepsGoal: 8000,
+      waterGoal: 8,
+      theme: 'winter',
+      ambientMotion: true,
+      journalReminderEnabled: false,
+      journalReminderTime: '21:00',
+      sidebarCollapsed: false,
+      onboardingCompleted: true,
+      updatedAt: stamp,
+      ...existingSettings,
+    },
+    gdrive: existingGDrive ?? createDefaultGDriveMeta(),
+    deletedIds: {},
+    events: [
+      {
+        id: 'ev-1',
+        date: today,
+        startTime: '08:00',
+        endTime: '09:00',
+        title: 'Pilates',
+        color: 'sage',
+        completed: true,
+        notes: 'Morning reformer flow & stretching',
+        updatedAt: stamp,
+      },
+      {
+        id: 'ev-2',
+        date: today,
+        startTime: '11:30',
+        endTime: '12:30',
+        title: 'Coffee with Maya',
+        color: 'blush',
+        notes: 'Matcha latte at Kiyomi Roasters',
+        updatedAt: stamp,
+      },
+      {
+        id: 'ev-3',
+        date: today,
+        startTime: '14:00',
+        endTime: '16:00',
+        title: 'Study block',
+        color: 'butter',
+        notes: 'Deep focus session — Japanese reading & notes',
+        updatedAt: stamp,
+      },
+      {
+        id: 'ev-4',
+        date: today,
+        startTime: '19:00',
+        endTime: '20:30',
+        title: 'Dinner reservation',
+        color: 'lavender',
+        notes: 'Osteria with family',
+        updatedAt: stamp,
+      },
+    ],
+    todoLists: [
+      { id: 'personal', name: 'Personal', updatedAt: stamp },
+      { id: 'travel', name: 'Tokyo Trip', updatedAt: stamp },
+    ],
+    todos: [
+      {
+        id: 'td-1',
+        listId: 'travel',
+        title: 'Book flights to Tokyo',
+        dueDate: today,
+        completed: false,
+        createdAt: stamp,
+        updatedAt: stamp,
+      },
+      {
+        id: 'td-2',
+        listId: 'personal',
+        title: 'Water the plants',
+        dueDate: today,
+        completed: false,
+        createdAt: stamp,
+        updatedAt: stamp,
+      },
+      {
+        id: 'td-3',
+        listId: 'personal',
+        title: 'Text grandma back',
+        dueDate: today,
+        completed: false,
+        createdAt: stamp,
+        updatedAt: stamp,
+      },
+    ],
+    goals: [
+      {
+        id: 'gl-1',
+        title: 'Autumn trip to Japan',
+        category: 'Personal',
+        targetDate: `${year >= 2027 ? year : 2027}-10-15`,
+        notes: 'Two slow weeks visiting Tokyo, Kyoto, and Kanazawa.',
+        status: 'in_progress',
+        updatedAt: stamp,
+        milestones: [
+          { id: 'm1', title: 'Finalize neighborhood wishlist', completed: true },
+          { id: 'm2', title: 'Book round-trip flights', completed: false },
+          { id: 'm3', title: 'Reserve Kyoto machiya stay', completed: false },
+        ],
+      },
+    ],
+    habits: [
+      {
+        id: 'hb-1',
+        name: 'Morning sunlight & tea',
+        category: 'Mindfulness',
+        targetDaysPerWeek: 7,
+        color: '#2D5D49',
+        completedDates: [d1, d2, d3, d4, d5, d6, today],
+        updatedAt: stamp,
+      },
+      {
+        id: 'hb-2',
+        name: 'Read 20 pages',
+        category: 'Learning',
+        targetDaysPerWeek: 5,
+        color: '#4C7BC4',
+        completedDates: [d1, d3, d4, d6],
+        updatedAt: stamp,
+      },
+    ],
+    healthLogs: {
+      [d1]: { date: d1, steps: 7936, waterCups: 7, mood: 4, sleepHours: 7.5, updatedAt: stamp },
+      [d2]: { date: d2, steps: 10200, waterCups: 8, mood: 5, sleepHours: 8.0, updatedAt: stamp },
+      [d3]: { date: d3, steps: 7971, waterCups: 6, mood: 4, sleepHours: 7.0, updatedAt: stamp },
+      [d4]: { date: d4, steps: 6724, waterCups: 7, mood: 3, sleepHours: 6.5, updatedAt: stamp },
+      [d5]: { date: d5, steps: 7388, waterCups: 8, mood: 4, sleepHours: 7.5, updatedAt: stamp },
+      [d6]: { date: d6, steps: 8992, waterCups: 8, mood: 5, sleepHours: 8.0, updatedAt: stamp },
+      [today]: {
+        date: today,
+        steps: 6240,
+        waterCups: 4,
+        mood: 5,
+        sleepHours: 7.5,
+        bedtime: '22:40',
+        wakeTime: '06:20',
+        sleepQuality: 4,
+        checkInNote: 'Energized after morning Pilates and quiet tea.',
+        updatedAt: stamp,
+      },
+    },
+    workouts: [
+      {
+        id: 'wk-1',
+        date: today,
+        type: 'Pilates',
+        title: 'Morning Reformer Pilates',
+        durationMin: 55,
+        intensity: 'moderate',
+        calories: 260,
+        updatedAt: stamp,
+      },
+    ],
+    transactions: [
+      { id: 'tx-1', date: `${monthPrefix}-01`, type: 'income', amount: 2200, category: 'Salary', description: 'Monthly paycheck', updatedAt: stamp },
+      { id: 'tx-2', date: `${monthPrefix}-06`, type: 'income', amount: 450, category: 'Freelance', description: 'Illustration commission', updatedAt: stamp },
+      { id: 'tx-3', date: `${monthPrefix}-01`, type: 'expense', amount: 900, category: 'Housing', description: 'Rent & utilities', updatedAt: stamp },
+      { id: 'tx-4', date: `${monthPrefix}-04`, type: 'expense', amount: 240, category: 'Travel', description: 'Rail pass', updatedAt: stamp },
+      { id: 'tx-5', date: `${monthPrefix}-05`, type: 'expense', amount: 214, category: 'Groceries', description: 'Farmers market', updatedAt: stamp },
+    ],
+    budgets: [
+      { category: 'Housing', limit: 900, color: '#D74147' },
+      { category: 'Travel', limit: 300, color: '#7EB834' },
+      { category: 'Groceries', limit: 320, color: '#219E71' },
+      { category: 'Eating out', limit: 180, color: '#D9A436' },
+      { category: 'Fun', limit: 150, color: '#CC4E96' },
+      { category: 'Transport', limit: 110, color: '#4C7BC4' },
+    ],
+    netWorthAccounts: [
+      { id: 'nw-1', name: 'High-Yield Savings', kind: 'asset', category: 'Cash & Savings', balance: 14800, updatedAt: stamp },
+      { id: 'nw-2', name: 'Everyday Checking', kind: 'asset', category: 'Cash & Savings', balance: 3250, updatedAt: stamp },
+    ],
+    notes: [
+      {
+        id: 'nt-1',
+        title: 'Tokyo Neighborhood Wishlist',
+        folder: 'Travel',
+        body: '- Yanaka: quiet temples, wooden cafes, evening strolls\n- Daikanyama: T-Site bookstore & small boutiques',
+        pinned: true,
+        tags: ['japan'],
+        createdAt: d5,
+        updatedAt: stamp,
+      },
+    ],
+    journalEntries: [
+      {
+        id: 'jr-1',
+        date: today,
+        title: anchorDate.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        }),
+        body: 'Slow morning, crisp air outside. Coffee with Maya at 11:30, then the library.\n\nThree things I want this year: one big trip, more dinners at home, and finishing the books I start.',
+        mood: 5,
+        weather: 'snowy',
+        gratitude: ['Warm matcha in the morning', 'Unplanned walk in the snow', 'Quiet time to read'],
+        tags: ['morning', 'intentions'],
+        createdAt: stamp,
+        updatedAt: stamp,
+      },
+    ],
   };
 }

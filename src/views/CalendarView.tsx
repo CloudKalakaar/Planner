@@ -16,7 +16,7 @@ import {
 } from '../utils/dateUtils';
 
 export const CalendarView: React.FC = () => {
-  const { state, tokens, now, updateState, calendarFocusDate, setCalendarFocusDate } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted, calendarFocusDate, setCalendarFocusDate } = usePlanner();
   const todayIso = toISODate(now);
 
   const [selectedDate, setSelectedDate] = useState<string>(() => calendarFocusDate ?? todayIso);
@@ -106,13 +106,14 @@ export const CalendarView: React.FC = () => {
   const saveEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    const stamp = new Date().toISOString();
     updateState((prev) => {
       if (editing) {
         return {
           ...prev,
           events: prev.events.map((ev) =>
             ev.id === editing.id
-              ? { ...ev, title: title.trim(), date, startTime, endTime, color, notes }
+              ? { ...ev, title: title.trim(), date, startTime, endTime, color, notes, updatedAt: stamp }
               : ev
           ),
         };
@@ -129,6 +130,7 @@ export const CalendarView: React.FC = () => {
             title: title.trim(),
             color,
             notes,
+            updatedAt: stamp,
           },
         ],
       };
@@ -142,6 +144,7 @@ export const CalendarView: React.FC = () => {
       ...prev,
       events: prev.events.filter((ev) => ev.id !== id),
     }));
+    markDeleted(id);
     setModalOpen(false);
   };
 

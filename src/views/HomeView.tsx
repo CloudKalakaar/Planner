@@ -16,7 +16,7 @@ import {
 } from '../utils/dateUtils';
 
 export const HomeView: React.FC = () => {
-  const { state, tokens, now, updateState, setActivePage, setCalendarFocusDate } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted, setActivePage, setCalendarFocusDate } = usePlanner();
   const todayIso = toISODate(now);
 
   const [pouring, setPouring] = useState(false);
@@ -71,13 +71,14 @@ export const HomeView: React.FC = () => {
   const saveQuickEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!evTitle.trim()) return;
+    const stamp = new Date().toISOString();
     updateState((prev) => {
       if (editingEvent) {
         return {
           ...prev,
           events: prev.events.map((item) =>
             item.id === editingEvent.id
-              ? { ...item, title: evTitle.trim(), startTime: evStart, endTime: evEnd, color: evColor }
+              ? { ...item, title: evTitle.trim(), startTime: evStart, endTime: evEnd, color: evColor, updatedAt: stamp }
               : item
           ),
         };
@@ -89,6 +90,7 @@ export const HomeView: React.FC = () => {
         endTime: evEnd,
         title: evTitle.trim(),
         color: evColor,
+        updatedAt: stamp,
       };
       return { ...prev, events: [...prev.events, created] };
     });
@@ -97,10 +99,12 @@ export const HomeView: React.FC = () => {
 
   const deleteEditingEvent = () => {
     if (!editingEvent) return;
+    const id = editingEvent.id;
     updateState((prev) => ({
       ...prev,
-      events: prev.events.filter((e) => e.id !== editingEvent.id),
+      events: prev.events.filter((e) => e.id !== id),
     }));
+    markDeleted(id);
     setEventModalOpen(false);
   };
 
@@ -116,7 +120,7 @@ export const HomeView: React.FC = () => {
   const adjustWater = (delta: number) => {
     if (delta > 0) {
       setPouring(true);
-      window.setTimeout(() => setPouring(false), 750);
+      window.setTimeout(() => setPouring(false), 1250);
     }
     updateState((prev) => {
       const existing = prev.healthLogs[todayIso] ?? {
@@ -133,6 +137,7 @@ export const HomeView: React.FC = () => {
           [todayIso]: {
             ...existing,
             waterCups: Math.max(0, existing.waterCups + delta),
+            updatedAt: new Date().toISOString(),
           },
         },
       };
@@ -155,6 +160,7 @@ export const HomeView: React.FC = () => {
           [todayIso]: {
             ...existing,
             steps: Math.max(0, existing.steps + delta),
+            updatedAt: new Date().toISOString(),
           },
         },
       };

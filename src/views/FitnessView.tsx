@@ -18,7 +18,7 @@ const WORKOUT_TYPES: FitnessWorkout['type'][] = [
 ];
 
 export const FitnessView: React.FC = () => {
-  const { state, tokens, now, updateState } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted } = usePlanner();
   const todayIso = toISODate(now);
   const weekDays = useMemo(
     () => new Set(getWeekDays(todayIso, state.settings.weekStartsOn)),
@@ -58,6 +58,7 @@ export const FitnessView: React.FC = () => {
       intensity,
       calories: calories > 0 ? calories : undefined,
       notes: notes.trim() || undefined,
+      updatedAt: new Date().toISOString(),
     };
     updateState((prev) => ({
       ...prev,
@@ -73,6 +74,7 @@ export const FitnessView: React.FC = () => {
       ...prev,
       workouts: prev.workouts.filter((w) => w.id !== id),
     }));
+    markDeleted(id);
   };
 
   return (

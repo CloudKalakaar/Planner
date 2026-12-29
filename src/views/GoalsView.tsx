@@ -9,7 +9,7 @@ import { formatShortDate } from '../utils/dateUtils';
 const CATEGORIES: ('All' | GoalCategory)[] = ['All', 'Personal', 'Career', 'Health', 'Learning', 'Finance'];
 
 export const GoalsView: React.FC = () => {
-  const { state, tokens, updateState } = usePlanner();
+  const { state, tokens, updateState, markDeleted } = usePlanner();
   const [filter, setFilter] = useState<'All' | GoalCategory>('All');
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -41,6 +41,7 @@ export const GoalsView: React.FC = () => {
       notes: notes.trim(),
       status: 'in_progress',
       milestones,
+      updatedAt: new Date().toISOString(),
     };
     updateState((prev) => ({ ...prev, goals: [item, ...prev.goals] }));
     setTitle('');
@@ -62,6 +63,7 @@ export const GoalsView: React.FC = () => {
           ...g,
           milestones: nextMs,
           status: allDone ? 'completed' : 'in_progress',
+          updatedAt: new Date().toISOString(),
         };
       }),
     }));
@@ -72,6 +74,7 @@ export const GoalsView: React.FC = () => {
       ...prev,
       goals: prev.goals.filter((g) => g.id !== goalId),
     }));
+    markDeleted(goalId);
   };
 
   return (

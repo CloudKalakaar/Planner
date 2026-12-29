@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { createBlankState, createDefaultState } from '../data/defaultState';
+import {
+  DEFAULT_GDRIVE_CLIENT_ID,
+  createEmptyState,
+  createShowcaseState,
+} from '../data/defaultState';
 import {
   calculateHabitStreak,
   getCalendarGridDays,
   getDayOfYear,
   toISODate,
 } from './dateUtils';
+import { mergePlannerStates } from './gdriveSync';
 import { STORAGE_KEY, loadPlannerState, normalizePlannerState, savePlannerState, validateBackupJson } from './storage';
 
 describe('dateUtils', () => {
@@ -30,22 +35,19 @@ describe('dateUtils', () => {
   });
 });
 
-describe('storage & state', () => {
-  it('creates coherent default and blank states', () => {
-    const anchor = new Date(2027, 0, 12, 9, 41);
-    const def = createDefaultState(anchor);
-    const todayIso = toISODate(anchor);
-    expect(def.events.some((e) => e.date === todayIso)).toBe(true);
-    expect(def.healthLogs[todayIso]?.steps).toBe(6240);
-
-    const blank = createBlankState();
+describe('storage & empty first-time boot', () => {
+  it('starts completely empty on first launch with NDS Google Drive client ID', () => {
+    const blank = createEmptyState();
+    expect(blank.settings.onboardingCompleted).toBe(false);
+    expect(blank.settings.userName).toBe('');
     expect(blank.events).toHaveLength(0);
     expect(blank.todos).toHaveLength(0);
-    expect(blank.todoLists.length).toBeGreaterThan(0);
+    expect(blank.journalEntries).toHaveLength(0);
+    expect(blank.gdrive.clientId).toBe(DEFAULT_GDRIVE_CLIENT_ID);
   });
 
   it('validates and normalizes JSON backup payloads', () => {
-    const def = createDefaultState(new Date(2027, 0, 12));
+    const def = createShowcaseState(new Date(2027, 0, 12));
     const json = JSON.stringify(def);
     const valid = validateBackupJson(json);
     expect(valid.ok).toBe(true);
@@ -71,15 +73,48 @@ describe('storage & state', () => {
 
     const initial = loadPlannerState();
     expect(store.has(STORAGE_KEY)).toBe(true);
+    expect(initial.events).toHaveLength(0);
 
     const updated = {
       ...initial,
-      settings: { ...initial.settings, theme: 'autumn' as const, userName: 'Sam' },
+      settings: { ...initial.settings, theme: 'autumn' as const, userName: 'Sam', onboardingCompleted: true },
     };
     expect(savePlannerState(updated)).toBe(true);
 
     const reloaded = loadPlannerState();
     expect(reloaded.settings.theme).toBe('autumn');
     expect(reloaded.settings.userName).toBe('Sam');
+    expect(reloaded.settings.onboardingCompleted).toBe(true);
+  });
+});
+
+describe('multi-device Google Drive incremental merge', () => {
+  it('merges items from two devices and honors deletion tombstones', () => {
+    const t1 = '2027-01-12T08:00:00.000Z';
+    const t2 = '2027-01-12T09:00:00.000Z';
+    const t3 = '2027-01-12T10:00:00.000Z';
+
+    const deviceA = createEmptyState({ userName: 'Doris', onboardingCompleted: true });
+    deviceA.todos = [
+      { id: 't-local', listId: 'personal', title: 'Local task', completed: false, createdAt: t1, updatedAt: t1 },
+    ];
+    deviceA.deletedIds = { 't-deleted': t3 };
+    deviceA.habits = [
+      { id: 'h-1', name: 'Read', category: 'Learn', targetDaysPerWeek: 5, color: '#000', completedDates: ['2027-01-11'], updatedAt: t1 },
+    ];
+
+    const deviceB = createEmptyState({ userName: 'Doris', onboardingCompleted: true });
+    deviceB.todos = [
+      { id: 't-remote', listId: 'personal', title: 'Remote task', completed: false, createdAt: t2, updatedAt: t2 },
+      { id: 't-deleted', listId: 'personal', title: 'Old deleted', completed: false, createdAt: t1, updatedAt: t1 },
+    ];
+    deviceB.habits = [
+      { id: 'h-1', name: 'Read', category: 'Learn', targetDaysPerWeek: 5, color: '#000', completedDates: ['2027-01-12'], updatedAt: t2 },
+    ];
+
+    const merged = mergePlannerStates(deviceA, deviceB);
+    expect(merged.todos.map((t) => t.id).sort()).toEqual(['t-local', 't-remote']);
+    expect(merged.habits[0].completedDates).toEqual(['2027-01-11', '2027-01-12']);
+    expect(toISODate(new Date(2027, 0, 12))).toBe('2027-01-12');
   });
 });

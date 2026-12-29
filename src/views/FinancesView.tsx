@@ -28,7 +28,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export const FinancesView: React.FC = () => {
-  const { state, tokens, now, updateState } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted } = usePlanner();
   const currency = state.settings.currency;
 
   const [tab, setTab] = useState<FinanceTab>('overview');
@@ -135,6 +135,7 @@ export const FinancesView: React.FC = () => {
       amount: Math.round(num * 100) / 100,
       category: txCategory,
       description: txDesc.trim() || txCategory,
+      updatedAt: new Date().toISOString(),
     };
     updateState((prev) => ({
       ...prev,
@@ -148,12 +149,15 @@ export const FinancesView: React.FC = () => {
       ...prev,
       transactions: prev.transactions.filter((t) => t.id !== id),
     }));
+    markDeleted(id);
   };
 
   const updateBudgetLimit = (category: string, limit: number) => {
     updateState((prev) => ({
       ...prev,
-      budgets: prev.budgets.map((b) => (b.category === category ? { ...b, limit: Math.max(0, limit) } : b)),
+      budgets: prev.budgets.map((b) =>
+        b.category === category ? { ...b, limit: Math.max(0, limit), updatedAt: new Date().toISOString() } : b
+      ),
     }));
   };
 
@@ -171,6 +175,7 @@ export const FinancesView: React.FC = () => {
           kind: nwKind,
           category: nwCategory,
           balance: Math.max(0, bal),
+          updatedAt: new Date().toISOString(),
         },
       ],
     }));
@@ -651,12 +656,13 @@ export const FinancesView: React.FC = () => {
                           />
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
                               updateState((prev) => ({
                                 ...prev,
                                 netWorthAccounts: prev.netWorthAccounts.filter((item) => item.id !== acc.id),
-                              }))
-                            }
+                              }));
+                              markDeleted(acc.id);
+                            }}
                             aria-label="Delete account"
                             className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
                           >

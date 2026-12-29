@@ -27,15 +27,21 @@ body,
 }
 
 .glass-card {
-  backdrop-filter: blur(18px) saturate(125%);
-  -webkit-backdrop-filter: blur(18px) saturate(125%);
-  box-shadow: 0 12px 34px -12px rgba(18, 28, 32, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    0 14px 36px -14px rgba(18, 28, 32, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
 
 .glass-dark-card {
-  backdrop-filter: blur(18px) saturate(120%);
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
-  box-shadow: 0 16px 36px -14px rgba(14, 24, 28, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  box-shadow:
+    0 18px 42px -14px rgba(14, 24, 28, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
 
 /* Custom subtle scrollbars */
@@ -57,12 +63,37 @@ body,
   background: rgba(60, 75, 80, 0.38);
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
   }
-  50% {
-    transform: translate3d(8px, 14px, 0) rotate(12deg);
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes riseStagger {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes springPop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -106,15 +137,86 @@ body,
   }
 }
 
-@keyframes pourStream {
+/* Realistic fluid wave animations for WaterGlassSvg */
+@keyframes waveSlideA {
   0% {
-    stroke-dashoffset: 40;
-    opacity: 0.9;
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-120px);
+  }
+}
+
+@keyframes waveSlideB {
+  0% {
+    transform: translateX(-120px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translate3d(4px, -46px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes pourArcFlow {
+  0% {
+    stroke-dashoffset: 60;
+    opacity: 0.95;
   }
   100% {
     stroke-dashoffset: 0;
-    opacity: 0.4;
+    opacity: 0.85;
   }
+}
+
+@keyframes splashDrop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--dx, 8px), var(--dy, -14px), 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes eqBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-rise {
+  animation: riseStagger 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-spring-pop {
+  animation: springPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-drift {
@@ -131,16 +233,56 @@ body,
   transform-origin: center;
 }
 
-.animate-pour {
-  stroke-dasharray: 8 6;
-  animation: pourStream 0.65s linear infinite;
+.animate-wave-a {
+  animation: waveSlideA 3.6s linear infinite;
+}
+
+.animate-wave-b {
+  animation: waveSlideB 5.2s linear infinite;
+}
+
+.animate-wave-fast-a {
+  animation: waveSlideA 1.15s linear infinite;
+}
+
+.animate-wave-fast-b {
+  animation: waveSlideB 1.65s linear infinite;
+}
+
+.animate-bubble {
+  animation: bubbleRise var(--bdur, 2.8s) ease-in infinite;
+  animation-delay: var(--bdelay, 0s);
+}
+
+.animate-pour-arc {
+  stroke-dasharray: 18 6;
+  animation: pourArcFlow 0.45s linear infinite;
+}
+
+.animate-splash-drop {
+  animation: splashDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-eq {
+  transform-origin: bottom;
+  animation: eqBar 0.7s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-rise,
+  .animate-spring-pop,
   .animate-drift,
   .animate-koi,
   .animate-ripple,
-  .animate-pour {
+  .animate-wave-a,
+  .animate-wave-b,
+  .animate-wave-fast-a,
+  .animate-wave-fast-b,
+  .animate-bubble,
+  .animate-pour-arc,
+  .animate-splash-drop,
+  .animate-eq {
     animation: none !important;
   }
 }

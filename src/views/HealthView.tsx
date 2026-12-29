@@ -46,7 +46,7 @@ export const HealthView: React.FC = () => {
         ...prev,
         healthLogs: {
           ...prev.healthLogs,
-          [selectedDate]: { ...existing, ...patch },
+          [selectedDate]: { ...existing, ...patch, updatedAt: new Date().toISOString() },
         },
       };
     });
@@ -324,7 +324,7 @@ export const HealthView: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setPouring(true);
-                      window.setTimeout(() => setPouring(false), 750);
+                      window.setTimeout(() => setPouring(false), 1250);
                       updateDayLog({ waterCups: dayLog.waterCups + 1 });
                     }}
                     className="p-1 rounded-lg hover:bg-slate-100 cursor-pointer"

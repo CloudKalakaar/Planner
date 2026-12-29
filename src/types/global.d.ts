@@ -15,7 +15,37 @@ declare global {
     getFileHandle(name: string, options?: { create?: boolean }): Promise<FileSystemFileHandle>;
   }
 
+  interface GoogleTokenResponse {
+    access_token?: string;
+    expires_in?: string | number;
+    error?: string;
+  }
+
+  interface GoogleTokenClient {
+    requestAccessToken(options?: { prompt?: string }): void;
+  }
+
+  interface GoogleTokenClientConfig {
+    client_id: string;
+    scope: string;
+    hint?: string;
+    callback: (response: GoogleTokenResponse) => void;
+    error_callback?: (err: { message?: string; type?: string }) => void;
+  }
+
+  interface GoogleNamespace {
+    accounts?: {
+      oauth2?: {
+        initTokenClient(config: GoogleTokenClientConfig): GoogleTokenClient;
+        revoke(token: string, done?: () => void): void;
+      };
+    };
+  }
+
+  const google: GoogleNamespace | undefined;
+
   interface Window {
+    google?: GoogleNamespace;
     showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle>;
     SpeechRecognition?: new () => SpeechRecognitionInstance;
     webkitSpeechRecognition?: new () => SpeechRecognitionInstance;

@@ -24,12 +24,14 @@ export interface ScheduleEvent {
   color: EventColor;
   completed?: boolean;
   notes?: string;
+  updatedAt?: string;
 }
 
 export interface TodoList {
   id: string;
   name: string;
   system?: boolean;
+  updatedAt?: string;
 }
 
 export interface TodoItem {
@@ -40,6 +42,7 @@ export interface TodoItem {
   completed: boolean;
   completedAt?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface GoalMilestone {
@@ -58,6 +61,7 @@ export interface GoalItem {
   notes: string;
   status: 'in_progress' | 'completed' | 'paused';
   milestones: GoalMilestone[];
+  updatedAt?: string;
 }
 
 export interface HabitItem {
@@ -67,9 +71,11 @@ export interface HabitItem {
   targetDaysPerWeek: number;
   color: string;
   completedDates: string[]; // YYYY-MM-DD
+  updatedAt?: string;
 }
 
 export type MoodValue = 1 | 2 | 3 | 4 | 5;
+export type WeatherStamp = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'breezy' | 'starry';
 
 export interface HealthDayLog {
   date: string; // YYYY-MM-DD
@@ -81,6 +87,7 @@ export interface HealthDayLog {
   wakeTime?: string;
   sleepQuality?: 1 | 2 | 3 | 4 | 5;
   checkInNote?: string;
+  updatedAt?: string;
 }
 
 export interface FitnessWorkout {
@@ -92,6 +99,7 @@ export interface FitnessWorkout {
   intensity: 'low' | 'moderate' | 'high';
   calories?: number;
   notes?: string;
+  updatedAt?: string;
 }
 
 export type TransactionType = 'income' | 'expense';
@@ -103,12 +111,14 @@ export interface FinanceTransaction {
   amount: number;
   category: string;
   description: string;
+  updatedAt?: string;
 }
 
 export interface FinanceBudget {
   category: string;
   limit: number;
   color: string;
+  updatedAt?: string;
 }
 
 export interface NetWorthAccount {
@@ -117,6 +127,7 @@ export interface NetWorthAccount {
   kind: 'asset' | 'liability';
   category: string;
   balance: number;
+  updatedAt?: string;
 }
 
 export interface NoteItem {
@@ -136,8 +147,23 @@ export interface JournalEntry {
   title: string;
   body: string;
   mood?: MoodValue | null;
+  weather?: WeatherStamp | null;
+  gratitude?: string[];
+  tags?: string[];
+  photoDataUrl?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface GoogleDriveSyncMeta {
+  clientId: string;
+  autoSync: boolean;
+  accessToken: string;
+  tokenExpiry: number;
+  lastSyncTime: string | null;
+  fileId: string | null;
+  userEmail: string;
+  lockedEmail: string;
 }
 
 export interface PlannerSettings {
@@ -153,12 +179,16 @@ export interface PlannerSettings {
   journalReminderEnabled: boolean;
   journalReminderTime: string; // HH:mm
   sidebarCollapsed: boolean;
+  onboardingCompleted: boolean;
+  updatedAt?: string;
 }
 
 export interface PlannerState {
   version: number;
   lastSavedAt: string;
   settings: PlannerSettings;
+  gdrive: GoogleDriveSyncMeta;
+  deletedIds: Record<string, string>; // entity id -> ISO timestamp
   events: ScheduleEvent[];
   todoLists: TodoList[];
   todos: TodoItem[];

@@ -9,7 +9,7 @@ import { calculateHabitStreak, getWeekDays, parseISODate, toISODate } from '../u
 const HABIT_COLORS = ['#2D5D49', '#4C7BC4', '#CC4E96', '#D9A436', '#D74147', '#2D4752'];
 
 export const HabitsView: React.FC = () => {
-  const { state, tokens, now, updateState } = usePlanner();
+  const { state, tokens, now, updateState, markDeleted } = usePlanner();
   const todayIso = toISODate(now);
   const weekDays = useMemo(
     () => getWeekDays(todayIso, state.settings.weekStartsOn),
@@ -33,6 +33,7 @@ export const HabitsView: React.FC = () => {
           completedDates: exists
             ? h.completedDates.filter((d) => d !== iso)
             : [...h.completedDates, iso],
+          updatedAt: new Date().toISOString(),
         };
       }),
     }));
@@ -48,6 +49,7 @@ export const HabitsView: React.FC = () => {
       targetDaysPerWeek: Math.min(7, Math.max(1, targetDays)),
       color,
       completedDates: [],
+      updatedAt: new Date().toISOString(),
     };
     updateState((prev) => ({ ...prev, habits: [...prev.habits, item] }));
     setName('');
@@ -59,6 +61,7 @@ export const HabitsView: React.FC = () => {
       ...prev,
       habits: prev.habits.filter((h) => h.id !== id),
     }));
+    markDeleted(id);
   };
 
   const todayDoneCount = state.habits.filter((h) => h.completedDates.includes(todayIso)).length;
